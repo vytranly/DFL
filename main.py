@@ -143,7 +143,7 @@ def _run_new_exp(label, file_prefix, cfg_kwargs):
 # ===================================================================
 # EXP A -- Non-IID alpha sweep (label skew)
 # Fixed: scale_free, fedprox, equal size (default), 10 clients
-# Variable: alpha in [0.05, 0.1, 1.0, 50.0]
+# Variable: alpha in [0.05, 0.1, 1.0, 50.0, 100.0 (B1 IID)]
 # Run: python main.py --exp exp_a1  (through exp_a4)
 # ===================================================================
 
@@ -162,7 +162,7 @@ _EXP_A_CONFIGS = [
     ("exp_a2", 0.1,   "alpha=0.1"),
     ("exp_a3", 1.0,   "alpha=1.0"),
     ("exp_a4", 50.0,  "alpha=50.0"),
-    # alpha=100 (IID) khong chay lai -- dung B1 lam baseline IID
+    ("exp_b1", 100.0, "alpha=100 (IID)"),
 ]
 
 
@@ -170,6 +170,7 @@ def _run_expa(idx):
     """
     Run one sub-exp from EXP A (Non-IID alpha sweep).
     idx: 0-based index into _EXP_A_CONFIGS (0=exp-a1, 3=exp-a4).
+    B1 (idx=4, alpha=100 IID) chi load CSV cho combined, khong chay qua _run_expa.
     """
     file_prefix, alpha_val, alpha_label = _EXP_A_CONFIGS[idx]
     exp_name = file_prefix.replace("_", "-")
@@ -240,9 +241,8 @@ def exp_a4():
 
 def _exp_a_combined(dataset_name, ds_tag):
     """
-    Combined comparison plot for EXP A: overlay a1..a4 (alpha=0.05..50).
-    Loads CSVs saved by exp_a1..exp_a4 and plots on shared axes.
-    IID baseline (alpha=100) lay tu B1 neu co san.
+    Combined comparison plot for EXP A: overlay a1..a4 + B1 (IID baseline).
+    A2 (alpha=0.1) reuse D5's CSV, B1 (alpha=100 IID) reuse B1's CSV.
     """
     # A2 (alpha=0.1) reuse D5's CSV -- config trung lap voi D5
     _CSV_SOURCE = {"exp_a2": "exp_d5"}
@@ -282,10 +282,11 @@ def _exp_a_combined(dataset_name, ds_tag):
 
 def exp_a_combined():
     """
-    Tong hop EXP A: overlay a1..a4 (alpha=0.05..50) + B1 lam IID baseline.
+    Tong hop EXP A: overlay a1..a4 (alpha=0.05..50) + B1 (alpha=100 IID).
     A2 (alpha=0.1) reuse CSV cua D5 (trung config) -- can chay D5 truoc.
-    PHAI chay sau khi da co it nhat 1 sub-exp (exp_a1, exp_a3, exp_a4)
-    va D5 (cho diem alpha=0.1).
+    B1 (alpha=100 IID) la baseline IID -- can chay B1 truoc.
+    PHAI chay sau khi da co it nhat 1 sub-exp (exp_a1, exp_a3, exp_a4),
+    D5 (cho diem alpha=0.1) va B1 (cho diem alpha=100).
     Sub-exp nao chua chay se bi bo qua tu dong.
 
     Lenh chay (sau khi cac sub-exp xong):
@@ -299,7 +300,7 @@ def exp_a_combined():
       results/expa_cross_*.png
     """
     print("\n" + "="*62)
-    print("  EXP A -- Combined: overlay a1..a4 (4 alpha values)")
+    print("  EXP A -- Combined: overlay a1..a4 + B1 (5 alpha values)")
     print("="*62)
     summaries_per_ds = {}
     for ds_name, ds_tag in _DATASETS:
@@ -321,7 +322,7 @@ def exp_a_combined():
 def run_all_a():
     """
     Chay toan bo EXP A tuan tu: a1->a3->a4->combined.
-    (A2 alpha=0.1 reuse D5; A5 alpha=100 da bo, dung B1 lam IID baseline)
+    (A2 alpha=0.1 reuse D5; B1 alpha=100 lam IID baseline)
 
     Lenh chay:
       python main.py --exp all_a --dataset mnist   # chi MNIST
